@@ -1,0 +1,41 @@
+# open-webui-fuse
+
+Mount your Open WebUI chats as Markdown files, so you can copy them out, move them between folders and delete them with ordinary file commands.
+
+```
+~/owui/
+  Some unfiled chat [4ce4b8].md
+  Work/
+    AI assisted development/
+      Local Multi-Agent Collaboration [2d77d0].md
+```
+
+| Command | Effect in Open WebUI |
+|---|---|
+| `ls`, `cat`, `cp` | Read-only: each file shows the conversation branch you see in the web UI |
+| `mv chat.md Work/Folder/` | Moves the chat into that folder (`mv` to the root takes it out of any folder) |
+| `rm chat.md` | **Deletes the chat permanently.** `rm -r` on a directory deletes every chat in it |
+
+Nothing else can be changed: editing, renaming a chat and creating folders all fail.
+
+## Setup
+
+Needs Linux with FUSE 3 (`fusermount3`) and Python 3.
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+```
+
+Create an API key in Open WebUI under Settings → Account (an admin may need to enable API keys), then:
+
+```sh
+export OWUI_URL=http://localhost:3000
+export OWUI_TOKEN=sk-...
+mkdir -p ~/owui
+.venv/bin/python owui_fuse.py ~/owui
+```
+
+It runs in the foreground. To unmount, press Ctrl-C or run `fusermount3 -u ~/owui`.
+
+Changes made in the web UI show up within about 5 seconds.
