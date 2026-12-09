@@ -5,6 +5,7 @@ Usage: OWUI_URL=... OWUI_TOKEN=... python owui_fuse.py MOUNTPOINT
 """
 
 import errno
+import json
 import os
 import stat
 import sys
@@ -71,6 +72,17 @@ def chat_filename(c):
     return f"{clean(c['title'])} [{c['id'][:6]}].md"
 
 
+def yaml_str(s):
+    """A JSON string is a valid YAML string, so this quotes ':', '"', '#' etc. safely."""
+    return json.dumps(s, ensure_ascii=False)
+
+
+def yaml_list(key, items):
+    if not items:
+        return [f"{key}: []"]
+    return [f"{key}:", *(f"  - {yaml_str(i)}" for i in items)]
+
+
 def render(chat):
     """Markdown of the branch currently shown in the UI."""
     history = chat["chat"].get("history", {})
@@ -82,9 +94,17 @@ def render(chat):
         msg_id = messages[msg_id].get("parentId")
     branch.reverse()
 
-    created = datetime.fromtimestamp(chat["created_at"]).strftime("%Y-%m-%d %H:%M")
-    models = ", ".join(chat["chat"].get("models") or [])
-    out = [f"# {chat['title']}", "", f"_{created} · {models}_", ""]
+    out = [
+        "---",
+        f"title: {yaml_str(chat['title'])}",
+        f"created: {datetime.fromtimestamp(chat['created_at']).isoformat(timespec='minutes')}",
+        *yaml_list("models", chat["chat"].get("models")),
+        *yaml_list("tags", (chat.get("meta") or {}).get("tags")),
+        "---",
+        "",
+        f"# {chat['title']}",
+        "",
+    ]
     for m in branch:
         if m.get("role") == "user":
             out.append("## User")

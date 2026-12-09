@@ -38,4 +38,6 @@ mkdir -p ~/owui
 
 It runs in the foreground. To unmount, press Ctrl-C or run `fusermount3 -u ~/owui`.
 
-Changes made in the web UI show up within about 5 seconds.
+Changes made in the web UI show up within about 5 seconds. The exception is tag changes: they don't change a chat's `updated_at`, so a chat already viewed keeps its old tags until you remount.
+
+Each file starts with Obsidian-style YAML front-matter: `title`, `created`, `models` and `tags`.
