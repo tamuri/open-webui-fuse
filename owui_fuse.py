@@ -15,6 +15,7 @@ import requests
 from mfusepy import FUSE, FuseOSError, Operations
 
 CACHE_SECONDS = 5
+TIMEOUT_SECONDS = 10  # the mount is single-threaded, so a hung request blocks every caller
 
 
 class Api:
@@ -23,10 +24,18 @@ class Api:
         self.s = requests.Session()
         self.s.headers["Authorization"] = f"Bearer {token}"
 
+    def _request(self, method, path, **kwargs):
+        """All HTTP goes through here: any network or HTTP error becomes EIO for the caller."""
+        try:
+            r = self.s.request(method, self.url + path, timeout=TIMEOUT_SECONDS, **kwargs)
+            r.raise_for_status()
+            return r
+        except requests.RequestException as e:
+            print(f"owui_fuse: {method} {path} failed: {e}", file=sys.stderr)
+            raise FuseOSError(errno.EIO)
+
     def _get(self, path, **params):
-        r = self.s.get(self.url + path, params=params)
-        r.raise_for_status()
-        return r.json()
+        return self._request("GET", path, params=params).json()
 
     def _paged(self, path):
         page = 1
@@ -47,13 +56,11 @@ class Api:
         return self._get(f"/api/v1/chats/{chat_id}")
 
     def move(self, chat_id, folder_id):
-        r = self.s.post(f"{self.url}/api/v1/chats/{chat_id}/folder", json={"folder_id": folder_id})
-        r.raise_for_status()
+        self._request("POST", f"/api/v1/chats/{chat_id}/folder", json={"folder_id": folder_id})
 
     def archive(self, chat_id):
         """Toggles archived. Archived chats are never listed, so from here it only archives."""
-        r = self.s.post(f"{self.url}/api/v1/chats/{chat_id}/archive")
-        r.raise_for_status()
+        self._request("POST", f"/api/v1/chats/{chat_id}/archive")
 
 
 def clean(name):
