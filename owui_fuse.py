@@ -88,6 +88,8 @@ def render(chat):
 
 
 class ChatFS(Operations):
+    use_ns = True  # st_*time in nanoseconds; silences mfusepy's DeprecationWarning at startup
+
     def __init__(self, api):
         self.api = api
         self.dirs = {}  # path -> folder_id (None for root)
@@ -129,13 +131,14 @@ class ChatFS(Operations):
             return base | {"st_mode": stat.S_IFDIR | 0o555, "st_nlink": 2}
         if path in self.files:
             c = self.files[path]
+            t = c["updated_at"] * 10**9
             return base | {
                 "st_mode": stat.S_IFREG | 0o444,
                 "st_nlink": 1,
                 "st_size": len(self.content(path)),
-                "st_mtime": c["updated_at"],
-                "st_ctime": c["updated_at"],
-                "st_atime": c["updated_at"],
+                "st_mtime": t,
+                "st_ctime": t,
+                "st_atime": t,
             }
         raise FuseOSError(errno.ENOENT)
 
