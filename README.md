@@ -14,7 +14,7 @@ Mount your Open WebUI chats as Markdown files, so you can copy them out, move th
 |---|---|
 | `ls`, `cat`, `cp` | Read-only: each file shows the conversation branch you see in the web UI |
 | `mv chat.md Work/Folder/` | Moves the chat into that folder (`mv` to the root takes it out of any folder) |
-| `rm chat.md` | **Deletes the chat permanently.** `rm -r` on a directory deletes every chat in it |
+| `rm chat.md` | Archives the chat (`rm -r` on a directory archives every chat in it). Restore it from Archived Chats in the web UI; it comes back unfiled, not in its old folder |
 
 Nothing else can be changed: editing, renaming a chat and creating folders all fail.
 

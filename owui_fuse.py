@@ -1,5 +1,5 @@
 """Mount Open WebUI chats as Markdown files. mv between directories moves a chat
-to that folder, rm deletes it, and nothing else can be changed.
+to that folder, rm archives it, and nothing else can be changed.
 
 Usage: OWUI_URL=... OWUI_TOKEN=... python owui_fuse.py MOUNTPOINT
 """
@@ -50,8 +50,9 @@ class Api:
         r = self.s.post(f"{self.url}/api/v1/chats/{chat_id}/folder", json={"folder_id": folder_id})
         r.raise_for_status()
 
-    def delete(self, chat_id):
-        r = self.s.delete(f"{self.url}/api/v1/chats/{chat_id}")
+    def archive(self, chat_id):
+        """Toggles archived. Archived chats are never listed, so from here it only archives."""
+        r = self.s.post(f"{self.url}/api/v1/chats/{chat_id}/archive")
         r.raise_for_status()
 
 
@@ -164,7 +165,7 @@ class ChatFS(Operations):
         self.tree()
         if path not in self.files:
             raise FuseOSError(errno.ENOENT)
-        self.api.delete(self.files[path]["id"])
+        self.api.archive(self.files[path]["id"])
         self.loaded_at = 0
 
     def _readonly(self, *args, **kwargs):
