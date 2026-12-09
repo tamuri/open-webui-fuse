@@ -20,12 +20,7 @@ Nothing else can be changed: editing, renaming a chat and creating folders all f
 
 ## Setup
 
-Needs Linux with FUSE 3 (`fusermount3`) and Python 3.
-
-```sh
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
-```
+Needs Linux with FUSE 3 (`fusermount3`) and [uv](https://docs.astral.sh/uv/). The script declares its own dependencies (inline script metadata, PEP 723), and its `uv run --script` hashbang installs them into a cached environment on first run.
 
 Create an API key in Open WebUI under Settings → Account (an admin may need to enable API keys), then:
 
@@ -33,7 +28,7 @@ Create an API key in Open WebUI under Settings → Account (an admin may need to
 export OWUI_URL=http://localhost:3000
 export OWUI_TOKEN=sk-...
 mkdir -p ~/owui
-.venv/bin/python owui_fuse.py ~/owui
+./owui_fuse.py ~/owui
 ```
 
 It runs in the foreground. To unmount, press Ctrl-C or run `fusermount3 -u ~/owui`.

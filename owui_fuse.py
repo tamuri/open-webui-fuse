@@ -1,7 +1,12 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.9"
+# dependencies = ["mfusepy", "requests"]
+# ///
 """Mount Open WebUI chats as Markdown files. mv between directories moves a chat
 to that folder, rm archives it, and nothing else can be changed.
 
-Usage: OWUI_URL=... OWUI_TOKEN=... python owui_fuse.py MOUNTPOINT
+Usage: OWUI_URL=... OWUI_TOKEN=... ./owui_fuse.py MOUNTPOINT
 """
 
 import errno
